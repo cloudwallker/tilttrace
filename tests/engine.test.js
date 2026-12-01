@@ -453,3 +453,11 @@ test('the UMD engine works as a browser global without require or module depende
   assert.equal(updated.criteria[0].weight, 70);
   assert.equal(updated.criteria[1].weight, 30);
 });
+
+test('equal allocation preserves locked weights and source input', () => {
+  const input = model([40, 35, 25], [[1, 2, 3], [3, 2, 1]], [true]);
+  assert.deepEqual(engine.equalizeWeights(input).criteria.map(c => c.weight), [40, 30, 30]);
+  assert.deepEqual(input.criteria.map(c => c.weight), [40, 35, 25]);
+  input.criteria.forEach(c => { c.locked = true; });
+  assert.deepEqual(engine.equalizeWeights(input).criteria, input.criteria);
+});
