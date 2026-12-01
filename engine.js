@@ -172,5 +172,15 @@
     return model;
   }
 
-  return { validateModel, rank, analyze, setWeight };
+  function equalizeWeights(raw) {
+    const model = validateModel(raw);
+    const unlocked = model.criteria.filter(criterion => !criterion.locked);
+    if (!unlocked.length) return model;
+    const budget = 100 - model.criteria.reduce((sum, criterion) => sum + (criterion.locked ? criterion.weight : 0), 0);
+    const share = Math.max(0, budget) / unlocked.length;
+    unlocked.forEach(criterion => { criterion.weight = share; });
+    return model;
+  }
+
+  return { validateModel, rank, analyze, setWeight, equalizeWeights };
 });

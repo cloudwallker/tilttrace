@@ -99,3 +99,5 @@ No `npm install` is needed. Tests use Node's built-in test runner. GitHub Action
 ## Interface
 
 An offline preference-boundary lab with readable decision traces, larger controls, visible keyboard focus, and layouts that adapt to small screens.
+
+Select **Equalize unlocked weights** to distribute the available weight evenly while keeping locked criteria fixed.
