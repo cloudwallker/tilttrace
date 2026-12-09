@@ -453,3 +453,18 @@ test('the UMD engine works as a browser global without require or module depende
   assert.equal(updated.criteria[0].weight, 70);
   assert.equal(updated.criteria[1].weight, 30);
 });
+
+test('CLI returns the browser engine result and rejects invalid files', () => {
+  const { spawnSync } = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tilttrace-cli-'));
+  try {
+    const input = path.join(root, 'decision.json');
+    const cli = () => spawnSync(process.execPath, [path.join(__dirname, '..', 'analyze.cjs'), input], { encoding: 'utf8' });
+    fs.writeFileSync(input, JSON.stringify(model()));
+    assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(model()));
+    fs.writeFileSync(input, ' '.repeat(65537));
+    assert.equal(cli().status, 2);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
