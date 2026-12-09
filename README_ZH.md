@@ -24,7 +24,7 @@ TiltTrace 是轻量、离线的决策敏感性实验室。为方案打分并分�
 
 <a id="start"></a>
 
-在终端执行 `node analyze.cjs decision.json`，即可对导出的决策重新计算排名、并列分组和敏感性边界，结果与网页使用同一引擎。输入为最大 64 KiB 的 UTF-8 JSON。
+在终端执行 `node analyze.cjs decision.json`，即可对导出的决策重新计算排名、并列分组和敏感性边界。命令默认使用首个领先选项。导出文件保存决策模型；要复现网页中手选的另一并列首选，请传入它在原始选项列表中的位置（从 1 计数），例如 `node analyze.cjs decision.json --leader 2`。输入为最大 64 KiB 的 UTF-8 JSON。
 
 ## 开始使用
 

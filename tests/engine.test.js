@@ -459,9 +459,16 @@ test('CLI returns the browser engine result and rejects invalid files', () => {
   const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tilttrace-cli-'));
   try {
     const input = path.join(root, 'decision.json');
-    const cli = () => spawnSync(process.execPath, [path.join(__dirname, '..', 'analyze.cjs'), input], { encoding: 'utf8' });
+    const cli = (...args) => spawnSync(process.execPath, [path.join(__dirname, '..', 'analyze.cjs'), input, ...args], { encoding: 'utf8' });
     fs.writeFileSync(input, JSON.stringify(model()));
     assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(model()));
+    assert.equal(cli('--leader', '2').status, 2);
+    const tied = model([50, 50]);
+    fs.writeFileSync(input, JSON.stringify(tied));
+    assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(tied));
+    assert.deepEqual(JSON.parse(cli('--leader', '2').stdout), engine.analyze(tied, 1));
+    assert.equal(cli('--leader', '0').status, 2);
+    assert.equal(cli('--leader', '3').status, 2);
     fs.writeFileSync(input, ' '.repeat(65537));
     assert.equal(cli().status, 2);
   } finally {

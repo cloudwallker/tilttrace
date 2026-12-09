@@ -24,7 +24,7 @@ Weighted scoring and sensitivity analysis already exist. TiltTrace's focus is th
 
 <a id="start"></a>
 
-Run `node analyze.cjs decision.json` on an exported decision to print the same ranking, tie groups, leader and sensitivity boundaries as the browser. The CLI accepts UTF-8 JSON up to 64 KiB.
+Run `node analyze.cjs decision.json` on an exported decision to print its ranking, tie groups and sensitivity boundaries. The CLI uses the first leading option by default. The export stores the decision model. To reproduce a different tied leader you selected in the browser, pass its position in the original options list, counting from 1, as in `node analyze.cjs decision.json --leader 2`. The CLI accepts UTF-8 JSON up to 64 KiB.
 
 ## Start
 
