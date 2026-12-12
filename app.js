@@ -12,7 +12,7 @@
       eyebrow:'A LAB FOR THE MOMENT YOU CHANGE YOUR MIND',headline:'一个选择，\n离改变主意有多远？',
       lead:'找出让首选失去领先的最小偏好变化。每个结果，都有一条可以重放的轨迹。',
       nearest:'距最近的追平边界',distanceDefinition:'pp = 重新分配的权重点数',yourLens:'你的偏好镜头',
-      reset:'恢复示例 ↺',decisionTitle:'这次要决定什么',weightHint:'权重总和始终为 100%。锁定你不能妥协的标准。',
+      reset:'恢复示例 ↺',equalize:'均分未锁定权重',decisionTitle:'这次要决定什么',weightHint:'权重总和始终为 100%。锁定你不能妥协的标准。',
       total:'合计',currentLeader:'当前首选',jointLeaders:'并列首选',baseline:'用于比较的首选',rankingNote:'排名来自你给出的分数与偏好。分值越高，代表越符合你的需要。',
       boundaries:'让选择动摇的轨迹',undo:'撤回上次预览 ↶',boundaryHint:'保持分数不变，只转移未锁定的权重。这里计算追平初始首选的边界；另一个选项仍可能排得更高。',
       scores:'给每个选择打分',scoreScale:'0–10 · 越高越好',scoreHint:'点选名称和分值即可编辑。成本、耗时等负向指标，请先转换成满意度分数。',
@@ -32,7 +32,7 @@
     en:{skip:'Skip to workspace',brandSub:'PREFERENCE BOUNDARY LAB',offline:'Offline · Zero dependencies',import:'Import',export:'Export JSON ↗',
       eyebrow:'A LAB FOR THE MOMENT YOU CHANGE YOUR MIND',headline:'How far are you from\nchanging your mind?',
       lead:'Find the smallest preference shift that costs your choice its lead. Every result comes with a trace you can replay.',
-      nearest:'NEAREST TIE BOUNDARY',distanceDefinition:'pp = weight points reallocated',yourLens:'Your preference lens',reset:'Reset example ↺',
+      nearest:'NEAREST TIE BOUNDARY',distanceDefinition:'pp = weight points reallocated',yourLens:'Your preference lens',reset:'Reset example ↺',equalize:'Equalize unlocked weights',
       decisionTitle:'THE DECISION ON YOUR DESK',weightHint:'Weights always add up to 100%. Lock the criteria you cannot compromise on.',
       total:'Total',currentLeader:'CURRENT FIRST CHOICE',jointLeaders:'TIED FIRST CHOICES',baseline:'Compare challengers against',rankingNote:'The ranking reflects your scores and preferences. Higher scores mean a better fit for your needs.',
       boundaries:'Traces that challenge your choice',undo:'Undo last replay ↶',
@@ -207,6 +207,7 @@
     if(!value || value.length>120){$('decision-title').value=model.title;say(t('badTitle'),true);return;}
     edit(()=>{model.title=value;});
   });
+  $('equalize').addEventListener('click',()=>edit(()=>{model=engine.equalizeWeights(model);}));
   $('reset').addEventListener('click',()=>{model=engine.validateModel(DEMO);previous=null;baselineIndex=null;render();say(t('resetDone'));});
   $('undo').addEventListener('click',()=>{if(previous){model=previous.model;baselineIndex=previous.baselineIndex;previous=null;render();say(t('undone'));}});
   $('import').addEventListener('click',()=>$('file').click());

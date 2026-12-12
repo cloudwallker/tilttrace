@@ -106,3 +106,5 @@ An offline preference-boundary lab with readable decision traces, larger control
 `node analyze.cjs decision.json --within 5` keeps only challengers that can tie after moving at most five weight points. The full ranking remains available. Combine with `--leader` to inspect a tied choice.
 
 `node analyze.cjs decision.json --weight 1=25` previews a 25% weight for the first criterion. Other unlocked criteria share the remaining budget. Output includes the adjusted weights and ranking. Locked or impossible changes fail without editing the file.
+
+Select **Equalize unlocked weights** to distribute the available weight evenly while keeping locked criteria fixed.

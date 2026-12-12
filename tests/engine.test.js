@@ -489,3 +489,11 @@ test('CLI returns the browser engine result and rejects invalid files', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('equal allocation preserves locked weights and source input', () => {
+  const input = model([40, 35, 25], [[1, 2, 3], [3, 2, 1]], [true]);
+  assert.deepEqual(engine.equalizeWeights(input).criteria.map(c => c.weight), [40, 30, 30]);
+  assert.deepEqual(input.criteria.map(c => c.weight), [40, 35, 25]);
+  input.criteria.forEach(c => { c.locked = true; });
+  assert.deepEqual(engine.equalizeWeights(input).criteria, input.criteria);
+});
