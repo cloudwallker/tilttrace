@@ -108,3 +108,7 @@ An offline preference-boundary lab with readable decision traces, larger control
 `node analyze.cjs decision.json --weight 1=25` previews a 25% weight for the first criterion. Other unlocked criteria share the remaining budget. Output includes the adjusted weights and ranking. Locked or impossible changes fail without editing the file.
 
 Select **Equalize unlocked weights** to distribute the available weight evenly while keeping locked criteria fixed.
+
+## Compare several weights
+
+`node analyze.cjs examples/demo.json --sweep 1=25,40,60` evaluates each weight independently against the original file and returns an ordered JSON array. Supply 2–20 percentages for one unlocked criterion. Do not combine with `--weight`. Any infeasible adjustment or invalid leader rejects the whole series without partial output.
