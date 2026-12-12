@@ -102,3 +102,5 @@ No `npm install` is needed. Tests use Node's built-in test runner. GitHub Action
 ## Interface
 
 An offline preference-boundary lab with readable decision traces, larger controls, visible keyboard focus, and layouts that adapt to small screens.
+
+`node analyze.cjs decision.json --within 5` keeps only challengers that can tie after moving at most five weight points. The full ranking remains available. Combine with `--leader` to inspect a tied choice.

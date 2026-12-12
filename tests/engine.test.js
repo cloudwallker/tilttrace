@@ -463,10 +463,15 @@ test('CLI returns the browser engine result and rejects invalid files', () => {
     fs.writeFileSync(input, JSON.stringify(model()));
     assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(model()));
     assert.equal(cli('--leader', '2').status, 2);
+    assert.deepEqual(JSON.parse(cli('--within', '9.9').stdout).boundaries, []);
+    assert.deepEqual(JSON.parse(cli('--within', '10').stdout), engine.analyze(model()));
+    assert.equal(cli('--within', '100.01').status, 2);
+    assert.equal(cli('--within', '1', '--within', '2').status, 2);
     const tied = model([50, 50]);
     fs.writeFileSync(input, JSON.stringify(tied));
     assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(tied));
     assert.deepEqual(JSON.parse(cli('--leader', '2').stdout), engine.analyze(tied, 1));
+    assert.deepEqual(JSON.parse(cli('--within', '0', '--leader', '2').stdout), engine.analyze(tied, 1));
     assert.equal(cli('--leader', '0').status, 2);
     assert.equal(cli('--leader', '3').status, 2);
     fs.writeFileSync(input, ' '.repeat(65537));
