@@ -454,6 +454,42 @@ test('the UMD engine works as a browser global without require or module depende
   assert.equal(updated.criteria[1].weight, 30);
 });
 
+test('CLI returns the browser engine result and rejects invalid files', () => {
+  const { spawnSync } = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tilttrace-cli-'));
+  try {
+    const input = path.join(root, 'decision.json');
+    const cli = (...args) => spawnSync(process.execPath, [path.join(__dirname, '..', 'analyze.cjs'), input, ...args], { encoding: 'utf8' });
+    fs.writeFileSync(input, JSON.stringify(model()));
+    assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(model()));
+    assert.equal(cli('--leader', '2').status, 2);
+    assert.deepEqual(JSON.parse(cli('--within', '9.9').stdout).boundaries, []);
+    assert.deepEqual(JSON.parse(cli('--within', '10').stdout), engine.analyze(model()));
+    assert.equal(cli('--within', '100.01').status, 2);
+    assert.equal(cli('--within', '1', '--within', '2').status, 2);
+    const changed = JSON.parse(cli('--weight', '1=25', '--leader', '2').stdout);
+    assert.deepEqual(changed, { ...engine.analyze(model([25, 75]), 1), weights: [25, 75] });
+    assert.deepEqual(JSON.parse(fs.readFileSync(input, 'utf8')), model());
+    for (const invalid of ['1=101', '0=1', '3=25', '1=-1']) assert.equal(cli('--weight', invalid).status, 2);
+    const locked = model();
+    locked.criteria[0].locked = true;
+    fs.writeFileSync(input, JSON.stringify(locked));
+    assert.equal(cli('--weight', '1=40').status, 2);
+    assert.equal(cli('--weight', '2=60').status, 2);
+    const tied = model([50, 50]);
+    fs.writeFileSync(input, JSON.stringify(tied));
+    assert.deepEqual(JSON.parse(cli().stdout), engine.analyze(tied));
+    assert.deepEqual(JSON.parse(cli('--leader', '2').stdout), engine.analyze(tied, 1));
+    assert.deepEqual(JSON.parse(cli('--within', '0', '--leader', '2').stdout), engine.analyze(tied, 1));
+    assert.equal(cli('--leader', '0').status, 2);
+    assert.equal(cli('--leader', '3').status, 2);
+    fs.writeFileSync(input, ' '.repeat(65537));
+    assert.equal(cli().status, 2);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('equal allocation preserves locked weights and source input', () => {
   const input = model([40, 35, 25], [[1, 2, 3], [3, 2, 1]], [true]);
   assert.deepEqual(engine.equalizeWeights(input).criteria.map(c => c.weight), [40, 30, 30]);

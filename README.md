@@ -23,6 +23,9 @@ TiltTrace is a small, offline decision sensitivity lab. Score your options, assi
 Weighted scoring and sensitivity analysis already exist. TiltTrace's focus is their combination with a conserved weight total, locks, minimum total-variation distance, and replayable numerical witnesses. It does not claim a new mathematical algorithm.
 
 <a id="start"></a>
+
+Run `node analyze.cjs decision.json` on an exported decision to print its ranking, tie groups and sensitivity boundaries. The CLI uses the first leading option by default. The export stores the decision model. To reproduce a different tied leader you selected in the browser, pass its position in the original options list, counting from 1, as in `node analyze.cjs decision.json --leader 2`. The CLI accepts UTF-8 JSON up to 64 KiB.
+
 ## Start
 
 1. Download the repository ZIP and extract it.
@@ -99,5 +102,9 @@ No `npm install` is needed. Tests use Node's built-in test runner. GitHub Action
 ## Interface
 
 An offline preference-boundary lab with readable decision traces, larger controls, visible keyboard focus, and layouts that adapt to small screens.
+
+`node analyze.cjs decision.json --within 5` keeps only challengers that can tie after moving at most five weight points. The full ranking remains available. Combine with `--leader` to inspect a tied choice.
+
+`node analyze.cjs decision.json --weight 1=25` previews a 25% weight for the first criterion. Other unlocked criteria share the remaining budget. Output includes the adjusted weights and ranking. Locked or impossible changes fail without editing the file.
 
 Select **Equalize unlocked weights** to distribute the available weight evenly while keeping locked criteria fixed.
