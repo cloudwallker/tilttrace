@@ -4,10 +4,10 @@ const fs = require('node:fs/promises');
 const { analyze, validateModel, setWeight } = require('./engine.js');
 
 async function main(args) {
-  const usage = 'Usage: node analyze.cjs decision.json [--leader 1-8] [--within 0-100] [--weight INDEX=VALUE | --sweep INDEX=V1,V2,...]';
+  const usage = 'Usage: node analyze.cjs decision.json [--bands INDEX] or [--leader 1-8] [--within 0-100] [--weight INDEX=VALUE | --sweep INDEX=V1,V2,...]';
   let preferred, within, adjustment, sweep;
   if (!args.length) throw new Error(usage);
-  for (let i = 1; i < args.length; i += 2) {
+  for (let i = args[1] === '--bands' ? args.length : 1; i < args.length; i += 2) {
     const value = args[i + 1] ?? '';
     if (args[i] === '--sweep' && !adjustment && !sweep) {
       if (value.length > 512 || !/^[1-8]=/.test(value)) throw new Error(usage);
@@ -24,6 +24,7 @@ async function main(args) {
       within = Number(value);
     } else throw new Error(usage);
   }
+  if (args[1] === '--bands' && (args.length !== 3 || !/^[1-8]$/.test(args[2]))) throw new Error(usage);
   const file = await fs.open(args[0], 'r');
   try {
     const limit = 65536;
@@ -56,6 +57,21 @@ async function main(args) {
       }
       return result;
     }
+    if (args[1] === '--bands') {
+      const index = Number(args[2]) - 1;
+      if (!original.criteria[index] || original.criteria[index].locked ||
+          original.criteria.filter(item => !item.locked).length < 2) throw new Error(usage);
+      const budget = 100 - original.criteria.reduce((sum, item) => sum + (item.locked ? item.weight : 0), 0);
+      const bands = [];
+      for (let weight = 0; weight <= Math.floor(budget + 1e-9); weight++) {
+        const leaders = analyzeOne({index, weight}).groups[0].map(item => item.index + 1).sort((a, b) => a - b);
+        const last = bands.at(-1);
+        if (last && last.leaders.join(',') === leaders.join(',')) last.to = weight;
+        else bands.push({from: weight, to: weight, leaders});
+      }
+      process.stdout.write(JSON.stringify(bands, null, 2) + '\n');
+      return;
+    }
     const result = sweep
       ? sweep.weights.map(weight => analyzeOne({ index: sweep.index, weight }))
       : analyzeOne(adjustment);
@@ -66,6 +82,6 @@ async function main(args) {
 }
 
 main(process.argv.slice(2)).catch(() => {
-  process.stderr.write('Choose a valid decision JSON file (up to 64 KiB) and a leading option. Usage: node analyze.cjs decision.json [--leader 1-8] [--within 0-100] [--weight INDEX=VALUE | --sweep INDEX=V1,V2,...]\n');
+  process.stderr.write('Choose a valid decision JSON file (up to 64 KiB) and a leading option. Usage: node analyze.cjs decision.json [--bands INDEX] or [--leader 1-8] [--within 0-100] [--weight INDEX=VALUE | --sweep INDEX=V1,V2,...]\n');
   process.exitCode = 2;
 });

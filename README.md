@@ -112,3 +112,7 @@ Select **Equalize unlocked weights** to distribute the available weight evenly w
 ## Compare several weights
 
 `node analyze.cjs examples/demo.json --sweep 1=25,40,60` evaluates each weight independently against the original file and returns an ordered JSON array. Supply 2–20 percentages for one unlocked criterion. Do not combine with `--weight`. Any infeasible adjustment or invalid leader rejects the whole series without partial output.
+
+## Map stable choices
+
+`node analyze.cjs examples/demo.json --bands 1` samples every feasible integer weight for criterion 1, redistributing the remaining weight just like the slider. Adjacent samples with the same winners form inclusive ranges. The `leaders` array uses one-based option numbers and includes ties. This scan requires two unlocked criteria and can miss changes between integers.

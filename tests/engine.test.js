@@ -467,6 +467,13 @@ test('CLI returns the browser engine result and rejects invalid files', () => {
     assert.deepEqual(JSON.parse(cli('--within', '10').stdout), engine.analyze(model()));
     assert.equal(cli('--within', '100.01').status, 2);
     assert.equal(cli('--within', '1', '--within', '2').status, 2);
+    assert.deepEqual(JSON.parse(cli('--bands', '1').stdout), [
+      {from: 0, to: 49, leaders: [2]},
+      {from: 50, to: 50, leaders: [1, 2]},
+      {from: 51, to: 100, leaders: [1]},
+    ]);
+    assert.equal(cli('--bands', '3').status, 2);
+    assert.equal(cli('--bands', '1', '--weight', '1=25').status, 2);
     const changed = JSON.parse(cli('--weight', '1=25', '--leader', '2').stdout);
     assert.deepEqual(changed, { ...engine.analyze(model([25, 75]), 1), weights: [25, 75] });
     const sweep = cli('--sweep', '1=25,50,75', '--within', '10');
